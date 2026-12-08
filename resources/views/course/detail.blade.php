@@ -17,12 +17,16 @@
         <dd>{{ $course->difficulty }}</dd>
         <dt>Status</dt>
         <dd>{{ $course->is_active ? 'Active' : 'Inactive' }}</dd>
+        <dt>Owner</dt>
+        <dd>{{ $course->user?->name ?? 'N/A' }} (User ID: {{ $course->user_id }})</dd>
         <dt>Created at</dt>
         <dd>{{ $course->created_at->format('j M Y, H:i') }}</dd>
         <dt>Updated at</dt>
         <dd>{{ $course->updated_at->format('j M Y, H:i') }}</dd>
     </dl>
 
-    <a href="{{ route('courses.edit', $course) }}">Edit course</a>
-    @include('partials.delete-form', ['action' => route('courses.destroy', $course), 'confirmation' => 'Delete this course?', 'label' => 'Delete course ' . $course->name])
+    @can('manage-course', $course)
+        <a href="{{ route('courses.edit', $course) }}">Edit course</a>
+        @include('partials.delete-form', ['action' => route('courses.destroy', $course), 'confirmation' => 'Delete this course?', 'label' => 'Delete course ' . $course->name])
+    @endcan
 @endsection
