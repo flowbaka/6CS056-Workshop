@@ -6,6 +6,10 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
 
+beforeEach(function () {
+    $this->actingAs(\App\Models\User::factory()->create(['role' => 'admin']));
+});
+
 /** @return array<string, mixed> */
 function coursePayload(array $overrides = []): array
 {
@@ -199,4 +203,16 @@ test('course descriptions can be cleared during an update', function () {
         ->assertRedirectToRoute('courses.show', $course)->assertSessionHasNoErrors();
 
     $this->assertDatabaseHas('courses', ['id' => $course->id, 'description' => null]);
+});
+
+test('course search enforces ownership and allows admin access', function () {
+    $owner = \App\Models\User::factory()->create();
+    Course::factory()->for($owner)->create(['name' => 'Basic Laravel']);
+    $other = Course::factory()->create(['name' => 'Advanced Laravel']);
+    Course::factory()->for($owner)->create(['name' => 'PHP']);
+    $this->getJson('/courses/search?search=Laravel')->assertJsonCount(2);
+    $this->actingAs($owner)->getJson('/courses/search?search=Laravel')
+        ->assertJsonCount(1)->assertJsonPath('0.name', 'Basic Laravel');
+    $this->getJson('/courses/search')->assertJsonCount(2);
+    $this->get(route('courses.show', $other))->assertForbidden();
 });

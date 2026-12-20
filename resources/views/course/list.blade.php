@@ -6,6 +6,11 @@
     <h1>Courses</h1>
     <p><a href="{{ route('courses.create') }}">Create Course</a></p>
 
+    <label for="course-search">Search Courses</label>
+    <input type="search" id="course-search" maxlength="255" placeholder="Search by course name..."
+           data-endpoint="{{ route('courses.search') }}" data-list="course">
+    <p role="status" id="list-status"></p>
+
     <div class="table-container">
         <table>
             <thead>
@@ -18,7 +23,7 @@
                     <th scope="col">Actions</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="course-results">
                 @forelse ($courses as $course)
                     <tr>
                         <td>{{ $course->name }}</td>
@@ -40,4 +45,9 @@
             </tbody>
         </table>
     </div>
+    <template id="row-actions">
+        <a data-view>View</a>
+        <a data-edit>Edit</a>
+        @include('partials.delete-form', ['action' => '', 'confirmation' => 'Delete this course?', 'label' => 'Delete'])
+    </template>
 @endsection

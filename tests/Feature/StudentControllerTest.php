@@ -2,10 +2,13 @@
 
 use App\Models\Student;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(\App\Models\User::factory()->create(['role' => 'admin']));
+});
 
 /** @return array<string, mixed> */
 function studentPayload(array $overrides = []): array
@@ -19,18 +22,21 @@ function studentPayload(array $overrides = []): array
     ], $overrides);
 }
 
-test('students list shows an empty state', function () {
-    $this->get(route('students.index'))->assertSee('No students found.');
+test('students page loads separately from student data', function () {
+    $student = Student::factory()->create();
+    $this->get(route('students.index'))->assertViewIs('student.list')
+        ->assertViewMissing('students')->assertDontSee($student->email)->assertSee('student-table-body');
 });
 
-test('students list displays all saved students', function () {
-    $students = Student::factory()->count(11)->create();
-
-    $this->get(route('students.index'))
-        ->assertSee($students->first()->email)
-        ->assertSee($students->last()->email)
-        ->assertViewIs('student.list')
-        ->assertViewHas('students', fn (Collection $records): bool => $records->count() === 11);
+test('student data handles empty searches and page boundaries', function () {
+    Student::factory(11)->create(['name' => 'Asha']);
+    Student::factory()->create(['name' => 'Ben']);
+    $this->getJson('/students/data?search=Asha&page=2')->assertJsonCount(1, 'students')
+        ->assertJsonPath('current_page', 2)->assertJsonPath('last_page', 2)->assertJsonPath('students.0.name', 'Asha');
+    $this->getJson('/students/data')->assertJsonCount(10, 'students');
+    $this->getJson('/students/data?search=xxxxxxxxxx&page=3')
+        ->assertExactJson(['students' => [], 'current_page' => 1, 'last_page' => 1]);
+    $this->getJson('/students/data?page=0')->assertUnprocessable();
 });
 
 test('student creation form submits to the store route with csrf protection', function () {
@@ -182,8 +188,8 @@ test('student free text is escaped in details and forms', function () {
         'name' => $unsafe, 'email' => $unsafe, 'phone' => $unsafe, 'address' => $unsafe,
     ]);
 
-    foreach (['show', 'edit', 'index'] as $action) {
-        $parameters = $action === 'index' ? [] : [$student];
+    foreach (['show', 'edit'] as $action) {
+        $parameters = [$student];
         $this->get(route('students.'.$action, $parameters))
             ->assertSee('&lt;script&gt;', false)->assertDontSee($unsafe, false);
     }
@@ -209,5 +215,5 @@ test('student date validation accepts a valid date as specified in the workshop'
     $this->post(route('students.store'), studentPayload(['date_of_birth' => '2099-01-01']))
         ->assertRedirectToRoute('students.index')->assertSessionHasNoErrors();
 
-    $this->assertDatabaseHas('students', ['email' => 'asha@example.com', 'date_of_birth' => '2099-01-01']);
+    expect(Student::where('email', 'asha@example.com')->sole()->date_of_birth->toDateString())->toBe('2099-01-01');
 });

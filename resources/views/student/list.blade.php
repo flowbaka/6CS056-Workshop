@@ -6,6 +6,11 @@
     <h1>Students</h1>
     <p><a href="{{ route('students.create') }}">Create Student</a></p>
 
+    <label for="student-search">Search Students</label>
+    <input type="search" id="student-search" maxlength="255" placeholder="Search by name, email or phone..."
+           data-endpoint="{{ route('students.data') }}" data-list="student">
+    <p role="status" id="list-status"></p>
+
     <div class="table-container">
         <table>
             <thead>
@@ -17,23 +22,17 @@
                     <th scope="col">Actions</th>
                 </tr>
             </thead>
-            <tbody>
-                @forelse ($students as $student)
-                    <tr>
-                        <td>{{ $student->id }}</td>
-                        <td>{{ $student->name }}</td>
-                        <td>{{ $student->email }}</td>
-                        <td>{{ $student->phone }}</td>
-                        <td>
-                            <a href="{{ route('students.show', $student) }}">View</a>
-                            <a href="{{ route('students.edit', $student) }}">Edit</a>
-                            @include('partials.delete-form', ['action' => route('students.destroy', $student), 'confirmation' => 'Delete this student?', 'label' => 'Delete student ' . $student->name])
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5">No students found.</td></tr>
-                @endforelse
-            </tbody>
+            <tbody id="student-table-body"></tbody>
         </table>
     </div>
+    <div id="student-pagination">
+        <button type="button" id="student-previous" disabled>Previous</button>
+        <span id="student-page" aria-live="polite">Page 1</span>
+        <button type="button" id="student-next" disabled>Next</button>
+    </div>
+    <template id="row-actions">
+        <a data-view>View</a>
+        <a data-edit>Edit</a>
+        @include('partials.delete-form', ['action' => '', 'confirmation' => 'Delete this student?', 'label' => 'Delete'])
+    </template>
 @endsection

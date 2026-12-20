@@ -59,3 +59,10 @@ dd {
 .table-container {
     overflow-x: auto;
 }
+
+[data-list] { margin-top: 6px; }
+#student-pagination { display: flex; gap: 16px; align-items: center; justify-content: center; }
+button:disabled { cursor: default; }
+th { background: #f0f5fa; }
+td:last-child { white-space: nowrap; }
+td a { margin-right: 6px; }
