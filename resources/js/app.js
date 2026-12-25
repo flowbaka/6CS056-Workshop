@@ -20,12 +20,17 @@ function setupList(input) {
 
     function buildTableRow(item) {
         const row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50';
         const fields = students ? [item.id, item.name, item.email, item.phone] : [
             item.name, item.duration + (item.duration === 1 ? ' week' : ' weeks'),
             Number(item.fee).toLocaleString('en-US', { minimumFractionDigits: 2 }),
             item.difficulty, item.is_active ? 'Active' : 'Inactive'
         ];
-        for (const field of fields) row.insertCell().textContent = field;
+        for (const field of fields) {
+            const cell = row.insertCell();
+            cell.className = 'px-4 py-3 text-gray-700';
+            cell.textContent = field;
+        }
 
         const actions = document.querySelector('#row-actions').content.cloneNode(true);
         const url = new URL(String(item.id), input.dataset.endpoint);
@@ -33,7 +38,13 @@ function setupList(input) {
         actions.querySelector('[data-edit]').href = url + '/edit';
         actions.querySelector('form').action = url;
         actions.querySelector('button').setAttribute('aria-label', 'Delete ' + kind + ' ' + item.name);
-        row.insertCell().append(actions);
+
+        const actionCell = row.insertCell();
+        actionCell.className = 'px-4 py-3 whitespace-nowrap';
+        const actionWrap = document.createElement('div');
+        actionWrap.className = 'inline-flex items-center gap-2';
+        actionWrap.append(actions);
+        actionCell.append(actionWrap);
         return row;
     }
 
@@ -64,6 +75,7 @@ function setupList(input) {
             if (!records.length) {
                 const cell = body.insertRow().insertCell();
                 cell.colSpan = students ? 5 : 6;
+                cell.className = 'px-4 py-6 text-center text-gray-500';
                 cell.textContent = 'No ' + kind + 's found.';
             }
             if (students) {
@@ -74,7 +86,9 @@ function setupList(input) {
         } catch (error) {
             if (signal.aborted) return;
             const retry = document.createElement('button');
+            retry.type = 'button';
             retry.textContent = 'Retry';
+            retry.className = 'ml-2 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700 cursor-pointer';
             retry.onclick = () => load(target);
             status.replaceChildren('Could not load ' + kind + 's. ', retry);
         } finally {

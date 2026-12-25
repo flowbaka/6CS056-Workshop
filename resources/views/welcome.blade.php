@@ -3,11 +3,23 @@
 @section('title', 'Home')
 
 @section('content')
-    <h1>Student and Course Management</h1>
-    <p>Use the links below to manage students and courses.</p>
+    <div class="space-y-6">
+        <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-6">
+            <h1 class="text-2xl font-bold text-gray-900">Student and Course Management</h1>
+            <p class="mt-2 text-sm text-gray-600">Use the links below to manage students and courses.</p>
+        </div>
 
-    <ul>
-        <li><a href="{{ route('students.index') }}">Manage students</a></li>
-        <li><a href="{{ route('courses.index') }}">Manage courses</a></li>
-    </ul>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <a href="{{ route('students.index') }}"
+               class="block bg-white border border-gray-200 rounded-lg shadow-sm p-6 hover:border-blue-400 transition">
+                <h2 class="text-lg font-semibold text-gray-900">Manage students</h2>
+                <p class="mt-1 text-sm text-gray-600">View, search, add, edit, and delete student records.</p>
+            </a>
+            <a href="{{ route('courses.index') }}"
+               class="block bg-white border border-gray-200 rounded-lg shadow-sm p-6 hover:border-blue-400 transition">
+                <h2 class="text-lg font-semibold text-gray-900">Manage courses</h2>
+                <p class="mt-1 text-sm text-gray-600">View, search, create, and update course details.</p>
+            </a>
+        </div>
+    </div>
 @endsection
